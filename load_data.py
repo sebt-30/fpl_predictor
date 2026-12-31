@@ -14,6 +14,7 @@ def load_data():
     DATA.write_text(json.dumps(data), encoding="utf-8")
     return data
 def get_player(data):
+    
     clubs ={}
     for team in data["teams"]:
         clubs[team["id"]] = team["name"]
@@ -21,7 +22,7 @@ def get_player(data):
     for p in data["elements"]:
         if p["element_type"] not in POSITIONS:
             continue 
-        players.append({
+        player = {
             "id": p["id"],
             "name": p["web_name"],
             "club": clubs[p["team"]],
@@ -29,12 +30,29 @@ def get_player(data):
             "price": p["now_cost"] / 10,
             "available": p["status"] == "a",
             "total_points": p["total_points"],
-        })
+            "bonus": p["bonus"],
+        }
+        position = POSITIONS[p["element_type"]]
+        if position != "Goalkeeper":
+            player["goals"] = int(p["goals_scored"])
+            player["assists"] = int(p["assists"])
+        if position in ("Attacker", "Midfielder"):
+            player["expected_goals"] = float(p["expected_goals"])
+            player["expected_assists"] = float(p["expected_assists"])
+            player["penalty_share"] = 1.0 if p["penalties_order"] == 1 else 0.0
+        if position in ("Midfielder", "Defender"):
+            player["def_contribution_rate"] = float(p["defensive_contribution_per_90"])
+        if position != "Attacker":
+            player["clean_sheet"] = int(p["clean_sheets"])
+        if position == "Goalkeeper":
+            player["conceded"] = int(p["goals_conceded"])
+            player["saves"] = int(p["saves"])
+        players.append(player)
     return players
 
-players = get_player(load_data())
-print(len(players))
-print(players[0])
+player = get_player(load_data())
+print(len(player))
+print(player[0])
     
     
 
