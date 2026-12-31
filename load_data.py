@@ -27,11 +27,18 @@ def get_player(data):
             "name": p["web_name"],
             "club": clubs[p["team"]],
             "position": POSITIONS[p["element_type"]],
-            "price": p["now_cost"] / 10,
+            "price": float(p["now_cost"] / 10),
             "available": p["status"] == "a",
-            "total_points": p["total_points"],
-            "bonus": p["bonus"],
+            "total_points": int(p["total_points"]),
+            "bonus": int(p["bonus"]),
+            "form" : float(p["form"])
         }
+        for week in data["events"]:
+            if week["is_current"] == True:
+                minute = p["minutes"]/(week["id"]*90)
+                player["minute_percentage"] = round(minute, 3)
+                
+            
         position = POSITIONS[p["element_type"]]
         if position != "Goalkeeper":
             player["goals"] = int(p["goals_scored"])

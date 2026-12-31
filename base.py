@@ -2,7 +2,7 @@
 from abc import ABC, abstractmethod
 from load_data import load_data, get_player
 class Player(ABC): # contracts the derived classes
-    def __init__(self, id, name, position, price, club, available, total_points):
+    def __init__(self, id, name, position, price, club, available, total_points, form, minute_percentage):
         self.name = name
         self.position = position
         self.price = price
@@ -10,6 +10,8 @@ class Player(ABC): # contracts the derived classes
         self.available = available
         self.total_points = total_points 
         self.id = id 
+        self.form = form
+        self.minute_percentage = minute_percentage
 
     @abstractmethod 
     def position_features(self):
@@ -20,8 +22,8 @@ class Player(ABC): # contracts the derived classes
 
 class Attacker(Player):
     def __init__(self, id, name, position, price, club, available, total_points, goals, 
-                 assists, penalty_share, expected_goals, expected_assists, bonus):
-        super().__init__(id, name, position, price, club, available, total_points) ## refers to parent
+                 assists, penalty_share, expected_goals, expected_assists, bonus, form, minute_percentage):
+        super().__init__(id, name, position, price, club, available, total_points, form, minute_percentage) ## refers to parent
         self.goals = goals 
         self.assists = assists
         self.penalty_share = penalty_share
@@ -31,13 +33,13 @@ class Attacker(Player):
 
     def position_features(self):
         return [self.goals, self.assists, self.penalty_share, 
-                self.expected_goals, self.expected_assists, self.bonus]
+                self.expected_goals, self.expected_assists, self.bonus, self.form, self.minute_percentage]
     def feature_names(self):
-        return ["goals", "assists", "penalty_share", "expected goals", "expected assists", "bonus"]
+        return ["goals", "assists", "penalty_share", "expected goals", "expected assists", "bonus", "form", "minute_percentage"]
 class Midfielder(Player):
     def __init__(self, id, name, position, price, club, available, total_points
-                 , expected_goals, expected_assists, goals, assists, def_contribution_rate, penalty_share, clean_sheet, bonus):
-        super().__init__(id, name, position, price, club, available, total_points)
+                 , expected_goals, expected_assists, goals, assists, def_contribution_rate, penalty_share, clean_sheet, bonus, form, minute_percentage):
+        super().__init__(id, name, position, price, club, available, total_points, form, minute_percentage)
         self.goals = goals 
         self.assists = assists
         self.penalty_share = penalty_share
@@ -46,18 +48,20 @@ class Midfielder(Player):
         self.def_contribution_rate = def_contribution_rate
         self.clean_sheet = clean_sheet
         self.bonus = bonus
+        
     def position_features(self):
             return [self.goals, self.assists, self.penalty_share, 
                     self.expected_goals, self.expected_assists, 
-                    self.def_contribution_rate, self.clean_sheet, self.bonus]
+                    self.def_contribution_rate, self.clean_sheet, 
+                    self.bonus, self.form, self.minute_percentage]
     def feature_names(self):
         return ["goals", "assists", "penalty_share", "expected goals", "expected assists", 
-                "def_contribution_rate",  "clean_sheet", "bonus"]
+                "def_contribution_rate",  "clean_sheet", "bonus", "form", "minute_percentage"]
     
 class Defender(Player):
     def __init__(self, id, name, position, price, club, available, total_points
-                 , goals, assists, def_contribution_rate, clean_sheet, bonus):
-        super().__init__(id, name, position, price, club, available, total_points)
+                 , goals, assists, def_contribution_rate, clean_sheet, bonus, form, minute_percentage):
+        super().__init__(id, name, position, price, club, available, total_points, form, minute_percentage)
         self.goals = goals 
         self.assists = assists
         self.def_contribution_rate = def_contribution_rate
@@ -65,24 +69,24 @@ class Defender(Player):
         self.bonus = bonus
     def position_features(self):
                 return [self.goals, self.assists, 
-                        self.def_contribution_rate, self.clean_sheet, self.bonus]
+                        self.def_contribution_rate, self.clean_sheet, self.bonus, self.form, self.minute_percentage]
     def feature_names(self):
-        return ["goals", "assists", "def_contribution_rate",  "clean_sheet", "bonus"]
+        return ["goals", "assists", "def_contribution_rate",  "clean_sheet", "bonus", "form", "minute_percentage"]
     
 
 
 class Goalkeeper(Player):
     def __init__(self, id, name, position, price, club, available, total_points
-                 , conceded, clean_sheet, saves, bonus):
-        super().__init__(id, name, position, price, club, available, total_points)
+                 , conceded, clean_sheet, saves, bonus, form, minute_percentage):
+        super().__init__(id, name, position, price, club, available, total_points, form, minute_percentage)
         self.clean_sheet = clean_sheet
         self.bonus = bonus
         self.conceded = conceded
         self.saves = saves
     def position_features(self):
-                return [self.conceded, self.clean_sheet, self.saves, self.bonus]
+                return [self.conceded, self.clean_sheet, self.saves, self.bonus, self.form, self.minute_percentage]
     def feature_names(self):
-        return ["conceded", "clean_sheet", "saves", "bonus"]
+        return ["conceded", "clean_sheet", "saves", "bonus", "form", "minute_percentage"]
 
 data = get_player(load_data())     
 classes = {"Attacker": Attacker, "Midfielder": Midfielder, "Defender": Defender, "Goalkeeper": Goalkeeper}
@@ -92,7 +96,8 @@ for d in data:
     players.append(role(**d))
 
 print(len(players))
-print(players[0].name, players[0].position_features())
+for p in players:
+     print(p.name, p.position_features())
 
 
 
