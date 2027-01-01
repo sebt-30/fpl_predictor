@@ -115,7 +115,7 @@ for d in data:
 
 print(len(players))
 for p in players:
-     print(p.name, p.position_features())
+     print(p.name, p.position, p.position_features())
 
 
 

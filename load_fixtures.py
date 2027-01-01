@@ -33,7 +33,7 @@ def get_fixtures(fixtures):
         points[away] = points.get(away, 0) + away_points
         played[home] = played.get(home, 0) + 1
         played[away] = played.get(away, 0) + 1
-        records = {}
+    records = {}
     for club in points:
         records[club] = round(points[club]/(played[club]*3), 3)
     return records
