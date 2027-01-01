@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 import requests
+from load_fixtures import load_fixtures, get_fixtures
 URL = "https://fantasy.premierleague.com/api/bootstrap-static/"
 DATA = Path("data.json")
 POSITIONS = {1: "Goalkeeper", 2: "Defender", 3: "Midfielder", 4: "Attacker"}
@@ -13,7 +14,7 @@ def load_data():
     data = response.json()
     DATA.write_text(json.dumps(data), encoding="utf-8")
     return data
-def get_player(data):
+def get_player(data, records):
     
     clubs ={}
     for team in data["teams"]:
@@ -37,6 +38,7 @@ def get_player(data):
             if week["is_current"] == True:
                 minute = p["minutes"]/(week["id"]*90)
                 player["minute_percentage"] = round(minute, 3)
+        player["record"] = records[p["team"]]
                 
             
         position = POSITIONS[p["element_type"]]
@@ -56,10 +58,10 @@ def get_player(data):
             player["saves"] = int(p["saves"])
         players.append(player)
     return players
+records = get_fixtures(load_fixtures())
+players  = get_player(load_data(), records)
+print(len(players))
+print(players[0])
 
-player = get_player(load_data())
-print(len(player))
-print(player[0])
-    
     
 
